@@ -51,8 +51,8 @@ docker compose pull && docker compose up -d
 ```
 
 Then open **`http://splitflap.strout.us`** (`192.168.0.17`) from any browser
-on the LAN. That is this wall display after the 2026-09-16 Wi-Fi cleanup
-(Ethernet; dual-Wi-Fi is not current). For a *new* Pi that is not this host,
+on the LAN. That is this wall display (Wi-Fi only; see
+[Host hardening](#host-hardening)). For a *new* Pi that is not this host,
 use its IP or `http://<hostname>.local`. The Pi itself can be the display:
 plug it into a monitor over HDMI and launch Chromium in kiosk mode (see
 [KIOSK.md](KIOSK.md)).
@@ -202,14 +202,23 @@ The persisted state lives in the `split-flap-data` volume and survives
 
 ### Host hardening
 
-The live wall display is on **Ethernet** at `splitflap.strout.us`
-(`192.168.0.17`) after the 2026-09-16 Wi-Fi cleanup. Dual-Wi-Fi is not the
-current path.
+The live wall display at `splitflap.strout.us` (`192.168.0.17`) is **Wi-Fi
+only**; hardwiring isn't possible where it hangs. Its `brcmfmac` Wi-Fi can
+soft-wedge: the board keeps running on HDMI while the host stops answering on
+the LAN, fully or only for larger packets.
 
-If a display Pi is still on Wi-Fi and the board stays up on HDMI but the host
-stops answering on the LAN, see [deploy/host/README.md](deploy/host/README.md)
-(persistent `journald` + gateway watchdog). That hardening is a leftover
-safety net, not how this appliance is networked today.
+[`deploy/host/`](deploy/host/README.md) keeps it reachable on its own (#98,
+#101):
+
+- persistent `journald`, so the logs survive a reboot
+- Wi-Fi powersave off, persisted through NetworkManager
+- a gateway watchdog that probes with small **and** large pings every minute
+  and recovers in tiers: NM re-activate, then unpin the BSSID and bounce
+  `wlan0`, then reload `brcmfmac`, then a capped reboot (1 per 6 h, 3 per 24 h)
+
+Watchtower doesn't install host units. After changing `deploy/host/`, run
+`sudo ./deploy/host/install-host-hardening.sh` on the Pi. Day-to-day checks
+and the outage runbook are in [docs/ops.md](docs/ops.md).
 
 ---
 

@@ -12,8 +12,8 @@
 //
 // WHY A WALL DISPLAY PUBLISHES STATE
 // It is the one host whose death nobody notices, because you find out by
-// walking past it. After the 2026-09-16 Wi-Fi cleanup it is Ethernet at
-// splitflap.strout.us (192.168.0.17), not dual-Wi-Fi. The LWT still makes the
+// walking past it. It lives on Wi-Fi only at splitflap.strout.us
+// (192.168.0.17), so dropping off the LAN is its usual failure. The LWT makes the
 // broker announce `offline` on its behalf when the connection drops, so
 // absence becomes the signal. Syslog cannot do that (push-only: quiet and
 // dead look identical) and neither can ping (ICMP is answered by the kernel,
