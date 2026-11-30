@@ -1,0 +1,12 @@
+#!/bin/bash
+# Mock ping: MOCK_SMALL / MOCK_LARGE = how many of the probes get answered.
+echo "ping $*" >> "$CALLS"
+size=56; count=3; prev=""; host=""
+for a in "$@"; do
+  case "$prev" in -s) size=$a ;; -c) count=$a ;; esac
+  prev=$a; host=$a
+done
+if [ "$size" -le 100 ]; then got=${MOCK_SMALL:-3}; else got=${MOCK_LARGE:-3}; fi
+echo "--- $host ping statistics ---"
+echo "$count packets transmitted, $got received, 0% packet loss, time 600ms"
+[ "$got" -gt 0 ]

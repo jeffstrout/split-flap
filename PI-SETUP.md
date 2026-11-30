@@ -59,9 +59,9 @@ uname -m      # aarch64 = 64-bit (good).  armv7l = 32-bit (re-flash recommended)
 
 If `armv7l`, re-flash with **Raspberry Pi Imager → "Raspberry Pi OS (64-bit)"**.
 In Imager's settings (gear icon), pre-set the hostname (e.g. `splitflap`), enable
-SSH, and add Wi-Fi only if you need a **headless first boot**. The live wall
-display is Ethernet at `splitflap.strout.us` (`192.168.0.17`) after the
-2026-09-16 Wi-Fi cleanup — dual-Wi-Fi is not current. Then update:
+SSH, and add Wi-Fi. The live wall display at `splitflap.strout.us`
+(`192.168.0.17`) is Wi-Fi only, so also install the
+[host hardening](#host-hardening) after setup. Then update:
 
 ```bash
 sudo apt update && sudo apt full-upgrade -y
@@ -161,8 +161,7 @@ curl http://localhost/api/version          # which build is running
 ```
 
 From any device on the network, open **`http://splitflap.strout.us`**
-(`192.168.0.17`) — the live LAN identity after the 2026-09-16 Wi-Fi cleanup
-(Ethernet; dual-Wi-Fi is not current). `http://splitflap.local` still works
+(`192.168.0.17`), the live LAN identity (Wi-Fi only). `http://splitflap.local` still works
 via mDNS if the hostname is `splitflap` (check with `hostnamectl`). Configure
 mode/theme/sound at **`/setup`** (the running build shows at the bottom). Your
 choice persists across reboots and updates.
@@ -339,16 +338,14 @@ volume and survive reboots and updates — only `down -v` clears them.
 > the display looks unchanged after it advances, the kiosk just needs a reload.
 
 
-### Host hardening (leftover safety net)
+### Host hardening
 
-The live wall display is on **Ethernet** at `splitflap.strout.us`
-(`192.168.0.17`) after the 2026-09-16 Wi-Fi cleanup. Dual-Wi-Fi is not the
-current path.
-
-A leftover Wi-Fi-only Pi can still wedge the `brcmfmac` stack so ping/SSH fail
-(ARP shows "Host is down") while Docker and the HDMI kiosk keep working. The
-journal + gateway reboot watchdog below is a safety net for that case, not how
-this appliance is networked today:
+The live wall display at `splitflap.strout.us` (`192.168.0.17`) is **Wi-Fi
+only**. Its `brcmfmac` stack can wedge so ping/SSH fail (ARP shows "Host is
+down"), or so only large packets are lost (small pings work, SSH hangs at key
+exchange), while Docker and the HDMI kiosk keep working. Install the
+persistent journal, Wi-Fi powersave off, and the tiered Wi-Fi recovery
+watchdog:
 
 ```bash
 cd ~/split-flap
@@ -360,14 +357,20 @@ Details and verify commands: [deploy/host/README.md](deploy/host/README.md).
 Quick checks:
 
 ```bash
-systemctl status gateway-watchdog.timer
-cat /var/lib/gateway-watchdog/fail_count          # 0 when the gateway answers
-journalctl --list-boots                          # previous boots after a reboot
-sudo tail /var/log/gateway-watchdog.log          # failures / recovery / reboot
+systemctl list-timers gateway-watchdog.timer
+sudo /usr/local/sbin/gateway-watchdog.sh --status   # JSON; "result":"healthy"
+iw dev wlan0 get power_save                         # Power save: off
+journalctl -t gateway-watchdog --since today        # each check and action
+journalctl --list-boots                             # previous boots after a reboot
+sudo tail /var/log/gateway-watchdog.log             # FAIL / ACTION / RECOVERED / CAPPED
 ```
 
-The watchdog pings the default gateway every minute and reboots only after
-**five** consecutive failures (~five minutes), so brief blips do not loop-reboot.
+Every minute the watchdog sends small (56 B) and large (1400 B) pings to the
+default gateway. After 3 bad minutes it re-activates the Wi-Fi profile; at 5 it
+drops the BSSID pin for this boot and bounces `wlan0`; at 7 it reloads
+`brcmfmac`; at 10 it reboots, at most once per 6 h and 3 times per 24 h. Tiers
+and rollback: [deploy/host/README.md](deploy/host/README.md). Runbook:
+[docs/ops.md](docs/ops.md).
 
 ---
 
@@ -381,7 +384,7 @@ The watchdog pings the default gateway every minute and reboots only after
 | Watchtower logs `client version 1.25 is too old. Minimum supported API version is 1.40` | Docker API mismatch — ensure `DOCKER_API_VERSION` is set on the `watchtower` service (it is in the current `docker-compose.yml`); `git pull` then `docker compose up -d` to recreate it |
 | `docker: permission denied` | You skipped the reboot in step 1 (`usermod -aG docker`) |
 | Page unreachable from another device | Use `http://splitflap.strout.us` (`192.168.0.17`); check `docker compose ps` shows it `Up` |
-| Display works (kiosk up) but ping/SSH fail; ARP "Host is down" | Leftover Wi-Fi stack likely wedged — reboot; then install [host hardening](deploy/host/README.md). Live path is Ethernet |
+| Display works (kiosk up) but ping/SSH fail; ARP "Host is down"; or small pings work but SSH hangs at key exchange | Wi-Fi (`brcmfmac`) wedged. The watchdog should recover it within ~10 min; if it isn't installed, install [host hardening](deploy/host/README.md). Runbook: [docs/ops.md](docs/ops.md) |
 | Animation stutters on full-board changes (3B+) | Build locally with `FLIP_SPEED=1` (see step 4 note). A 4B/5 shouldn't need this |
 | Console shows a **login prompt**, not the board | The kiosk session didn't launch — check `cat ~/cage.log` and that step 5b/5c ran; restart with `sudo systemctl restart getty@tty1` |
 | Screen is **black** (cursor or blank) with `connectedClients: 1` | Chromium's GPU process is crashing. **3B+**: make sure `--disable-gpu --disable-gpu-compositing` are in the `~/.bash_profile` launch line. **4B/5**: unusual — check `~/cage.log` for `eglCreateContext`/GL errors and, if the GPU path is at fault, add `--disable-gpu` as a fallback |

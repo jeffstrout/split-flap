@@ -37,8 +37,8 @@ were removed (#80); a mode is now just `mode`.
   date/time line stays pinned. Pushes/expiries take effect at the next rotation
   tick. Screen content is transient and **not persisted** across restarts.
 - **Display**: `/` — the live wall display (kiosk). On this LAN:
-  **`http://splitflap.strout.us`** (`192.168.0.17`), Ethernet after the
-  2026-09-16 Wi-Fi cleanup (dual-Wi-Fi is not current).
+  **`http://splitflap.strout.us`** (`192.168.0.17`), on Wi-Fi only (one
+  SSID; hardwiring isn't possible where it hangs).
 - **Setup**: `/setup` (LAN: `http://splitflap.strout.us/setup`; local
   dev: `http://localhost:3000/setup`) — pick the mode,
   theme, and flip sound, and see a live, **view-only preview of all 6 screen
@@ -122,10 +122,12 @@ docker compose pull && docker compose up -d   # pull image + run + Watchtower
 - **Build host**: build on a capable machine (Mac/CI), not on a Pi 3B+ (the Vite
   build is memory-hungry). The image is multi-arch (`arm64` + `amd64`).
 
-Host hardening (persistent journal + gateway watchdog): leftover safety net
-in `deploy/host/` — see `deploy/host/README.md` and `PI-SETUP.md`. The live
-display is Ethernet at `splitflap.strout.us` (`192.168.0.17`); dual-Wi-Fi is
-not current.
+Host hardening (persistent journal, Wi-Fi powersave off, tiered Wi-Fi
+self-recovery watchdog) lives in `deploy/host/` and is the live path for
+keeping the Wi-Fi-only wall Pi reachable (#98, #101). See
+`deploy/host/README.md` and `docs/ops.md`. Watchtower doesn't install host
+units: run `sudo ./deploy/host/install-host-hardening.sh` on the Pi after a
+change there.
 
 #### Auto-update (CI → GHCR → Pi)
 

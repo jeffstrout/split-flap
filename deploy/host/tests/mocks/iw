@@ -1,0 +1,16 @@
+#!/bin/bash
+echo "iw $*" >> "$CALLS"
+case "$*" in
+  *" link")
+    cat <<OUT
+Connected to 9c:05:d6:f4:b2:e6 (on wlan0)
+	SSID: FastJAS
+	freq: 2412
+	signal: -67 dBm
+	rx bitrate: 1.0 MBit/s
+	tx bitrate: 6.5 MBit/s MCS 0
+OUT
+    ;;
+  *"get power_save") echo "Power save: ${MOCK_PS:-off}" ;;
+esac
+exit 0

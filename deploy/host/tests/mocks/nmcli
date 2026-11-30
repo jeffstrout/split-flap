@@ -1,0 +1,12 @@
+#!/bin/bash
+# Mock nmcli: records calls; answers the queries the scripts make.
+echo "nmcli $*" >> "$CALLS"
+case "$*" in
+  *"-f NAME,DEVICE connection show --active"*)
+    [ -n "${MOCK_ACTIVE-x}" ] && echo "${MOCK_ACTIVE:-netplan-wlan0-FastJAS:wlan0}" ;;
+  *"-f NAME,TYPE connection show"*)
+    echo "netplan-wlan0-FastJAS:802-11-wireless"; echo "lo:loopback" ;;
+  *"-g 802-11-wireless.powersave"*)
+    echo "${MOCK_PROFILE_PS:-0}" ;;
+esac
+exit "${MOCK_NMCLI_RC:-0}"

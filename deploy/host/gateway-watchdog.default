@@ -1,0 +1,11 @@
+# /etc/default/gateway-watchdog: optional overrides for gateway-watchdog.sh.
+# Uncomment to change. Defaults are in the script header. No secrets here.
+#IFACE=wlan0
+#WIFI_CONN=
+#FAIL_THRESHOLD=3
+#TIER_GAP=2
+#REBOOT_AFTER=10
+#REBOOT_MAX_6H=1
+#REBOOT_MAX_24H=3
+#LARGE_SIZE=1400
+#DRY_RUN=1

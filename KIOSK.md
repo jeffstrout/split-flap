@@ -6,8 +6,8 @@ How to run the display full-screen on a wall-mounted monitor (FR-35–FR-37).
 > `http://splitflap.strout.us` (`192.168.0.17`) needs no port. Local non-Docker
 > dev serves on **3000**. Adjust the URLs below to match how you're running it.
 >
-> **LAN (after 2026-09-16 Wi-Fi cleanup):** Ethernet at that DNS/IP. Dual-Wi-Fi
-> is not current.
+> **LAN:** Wi-Fi only at that DNS/IP (hardwiring isn't possible). If the
+> board runs but the host drops off the LAN, see [docs/ops.md](docs/ops.md).
 
 ## Launch full-screen
 
