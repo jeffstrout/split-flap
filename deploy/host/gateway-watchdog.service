@@ -1,9 +1,15 @@
 [Unit]
-Description=Ping default gateway; reboot after sustained failure
-After=network-online.target
+Description=Wi-Fi self-recovery: probe the gateway, recover Wi-Fi in tiers (issue #101)
+After=network-online.target NetworkManager.service
 Wants=network-online.target
 
 [Service]
 Type=oneshot
+# Optional overrides (thresholds, IFACE, WIFI_CONN, DRY_RUN=1, ...).
+EnvironmentFile=-/etc/default/gateway-watchdog
 ExecStart=/usr/local/sbin/gateway-watchdog.sh
+SyslogIdentifier=gateway-watchdog
 Nice=10
+# A tier 3 run (driver reload + NM re-activate) can take ~1 min; stop a hung
+# nmcli well before the next tick.
+TimeoutStartSec=150
