@@ -1,0 +1,7 @@
+#!/bin/bash
+echo "ip $*" >> "$CALLS"
+case "$*" in
+  "-4 route show default") [ "${MOCK_NO_ROUTE:-0}" = 1 ] || echo "default via 192.168.0.1 dev wlan0 proto dhcp metric 600" ;;
+  "neigh show"*) echo "192.168.0.1 dev wlan0 lladdr aa:bb:cc:dd:ee:ff REACHABLE" ;;
+esac
+exit 0

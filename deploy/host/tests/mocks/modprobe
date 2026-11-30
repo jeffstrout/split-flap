@@ -1,0 +1,3 @@
+#!/bin/bash
+echo "modprobe $*" >> "$CALLS"
+exit 0
